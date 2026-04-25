@@ -35,19 +35,8 @@ class OrderValidator
         // Check status - skip jika dibatalkan atau dikembalikan
         $status = strtolower($orderData['status_order'] ?? '');
         
-        \Illuminate\Support\Facades\Log::debug('OrderValidator checking status', [
-            'order_id' => $orderId,
-            'status' => $status,
-            'skippable_statuses' => self::SKIPPABLE_STATUSES,
-            'is_skippable' => in_array($status, self::SKIPPABLE_STATUSES),
-        ]);
-        
         if (in_array($status, self::SKIPPABLE_STATUSES)) {
-            \Illuminate\Support\Facades\Log::info('Order will be skipped', [
-                'order_id' => $orderId,
-                'status' => $status,
-            ]);
-            
+ 
             throw new SkippedOrderException(
                 $orderId,
                 "Status pesanan: {$status}",

@@ -169,6 +169,12 @@ Route::middleware(['auth', 'verified.admin'])->group(function () {
         Route::delete('/penjualan/upload/{id}', [\App\Http\Controllers\UploadPenjualanController::class, 'destroy'])
         ->name('penjualan.upload.destroy');
 
+        Route::get('/penjualan/upload/{id}/status', [\App\Http\Controllers\UploadPenjualanController::class, 'status'])
+        ->name('penjualan.upload.status');
+
+        Route::post('/penjualan/upload/clear-session', [\App\Http\Controllers\UploadPenjualanController::class, 'clearSession'])
+        ->name('penjualan.upload.clear-session');
+
         // Profil Usaha
         Route::get('/profil-usaha', [\App\Http\Controllers\ProfilUsahaController::class, 'index'])
             ->name('profil-usaha.index');
