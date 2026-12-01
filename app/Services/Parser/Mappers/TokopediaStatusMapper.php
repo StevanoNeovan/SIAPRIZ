@@ -19,11 +19,14 @@ class TokopediaStatusMapper implements StatusMapperInterface
             'finished' => 'selesai',
             'completed' => 'selesai',
             'dikirim' => 'selesai',
-            'shipped' => 'proses',
-            'processed' => 'proses',
-            'on process' => 'proses',
-            'ready to ship' => 'proses',
-            'awaiting pickup' => 'proses',
+            'selesai' => 'selesai',
+            'shipped' => 'dibatalkan',
+            'sedang transit' => 'dibatalkan',
+            'terkirim' => 'dibatalkan',
+            'processed' => 'dibatalkan',
+            'on process' => 'dibatalkan',
+            'ready to ship' => 'dibatalkan',
+            'awaiting pickup' => 'dibatalkan',
             'cancelled' => 'dibatalkan',
             'canceled' => 'dibatalkan',
             'dibatalkan' => 'dibatalkan',
@@ -33,6 +36,6 @@ class TokopediaStatusMapper implements StatusMapperInterface
             'dikembalikan' => 'dikembalikan',
         ];
         
-        return $mapping[$status] ?? 'proses';
+        return $mapping[$status] ?? 'dibatalkan';
     }
 }

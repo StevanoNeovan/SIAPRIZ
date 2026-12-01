@@ -19,9 +19,9 @@ class GenericStatusMapper implements StatusMapperInterface
             'delivered' => 'selesai',
             'selesai' => 'selesai',
             'success' => 'selesai',
-            'pending' => 'proses',
-            'processing' => 'proses',
-            'proses' => 'proses',
+            'pending' => 'dibatalkan',
+            'processing' => 'dibatalkan',
+            'dibatalkan' => 'dibatalkan',
             'cancelled' => 'dibatalkan',
             'canceled' => 'dibatalkan',
             'dibatalkan' => 'dibatalkan',
@@ -30,6 +30,6 @@ class GenericStatusMapper implements StatusMapperInterface
             'dikembalikan' => 'dikembalikan',
         ];
         
-        return $mapping[$status] ?? 'proses';
+        return $mapping[$status] ?? 'dibatalkan';
     }
 }

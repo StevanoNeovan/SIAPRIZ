@@ -49,6 +49,35 @@
         </form>
     </div>
 
+    <!-- Empty State Banner (hanya muncul jika belum ada data) -->
+    @if(($summary['total_order'] ?? 0) == 0)
+        <div class="rounded-lg border border-indigo-200 bg-indigo-50 p-6 flex flex-col sm:flex-row items-center gap-4">
+            <div class="flex-shrink-0 bg-indigo-100 rounded-full p-4">
+                <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <div class="flex-1 text-center sm:text-left">
+                <h3 class="text-base font-semibold text-indigo-900">Selamat datang di SIAPRIZ! 👋</h3>
+                <p class="mt-1 text-sm text-indigo-700">
+                    Belum ada data penjualan yang tersedia. Mulai dengan mengupload laporan penjualan dari marketplace Anda
+                    untuk melihat dashboard analitik yang lengkap.
+                </p>
+            </div>
+            @if(auth()->user()->isAdministrator())
+                <a href="{{ route('penjualan.upload') }}"
+                    class="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    Upload Data Sekarang
+                </a>
+            @endif
+        </div>
+    @endif
+
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white rounded-lg shadow p-6">

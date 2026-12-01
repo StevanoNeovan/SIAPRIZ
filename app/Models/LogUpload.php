@@ -25,6 +25,7 @@ class LogUpload extends Model
         'total_baris',
         'baris_sukses',
         'baris_gagal',
+        'baris_dilewati',
         'status_upload',
         'pesan_error',
         'tanggal_upload',

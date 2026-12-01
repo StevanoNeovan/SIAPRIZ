@@ -18,12 +18,12 @@ class ShopeeStatusMapper implements StatusMapperInterface
             'selesai' => 'selesai',
             'completed' => 'selesai',
             'delivered' => 'selesai',
-            'sedang dikirim' => 'proses',
-            'shipping' => 'proses',
-            'siap dikirim' => 'proses',
-            'ready to ship' => 'proses',
-            'dikemas' => 'proses',
-            'processing' => 'proses',
+            'sedang dikirim' => 'dibatalkan',
+            'shipping' => 'dibatalkan',
+            'siap dikirim' => 'dibatalkan',
+            'ready to ship' => 'dibatalkan',
+            'dikemas' => 'dibatalkan',
+            'processing' => 'dibatalkan',
             'dibatalkan' => 'dibatalkan',
             'cancelled' => 'dibatalkan',
             'batal' => 'dibatalkan',
@@ -32,6 +32,6 @@ class ShopeeStatusMapper implements StatusMapperInterface
             'dikembalikan' => 'dikembalikan',
         ];
         
-        return $mapping[$status] ?? 'proses';
+        return $mapping[$status] ?? 'dibatalkan';
     }
 }
