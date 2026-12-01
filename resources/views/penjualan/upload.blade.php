@@ -10,7 +10,7 @@
         <div>
             <h2 class="text-2xl font-bold text-gray-900">Upload Data Penjualan</h2>
             <p class="mt-1 text-sm text-gray-600">
-                Upload menggunakan template atau langsung dari CSV marketplace
+                Upload menggunakan template atau langsung dari Excel marketplace
             </p>
         </div>
         
@@ -52,8 +52,8 @@
                         class="flex items-start p-4 border-2 border-gray-300 rounded-lg cursor-pointer transition">
                         <input type="radio" name="upload_type" value="direct" class="mt-1">
                         <div class="ml-3">
-                            <div class="font-medium text-gray-900">CSV Langsung dari Marketplace</div>
-                            <div class="text-sm text-gray-600">Upload file CSV/Excel langsung dari Shopee, Tokopedia, atau Lazada (format asli marketplace).</div>
+                            <div class="font-medium text-gray-900">Excel Langsung dari Marketplace</div>
+                            <div class="text-sm text-gray-600">Upload file Excel langsung dari Shopee, Tokopedia, atau Lazada (format asli marketplace).</div>
                         </div>
                     </label>
                 </div>
@@ -78,7 +78,7 @@
             <!-- File Upload -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    File Excel/CSV <span class="text-red-500">*</span>
+                    File Excel <span class="text-red-500">*</span>
                 </label>
 
                 <!-- Drop Zone -->
@@ -97,7 +97,7 @@
                     <div id="dz-default" class="mt-3 text-center">
                         <p class="text-sm font-medium text-indigo-600">Klik untuk pilih file</p>
                         <p class="text-sm text-gray-500 mt-1">atau drag & drop file ke sini</p>
-                        <p class="text-xs text-gray-400 mt-2">XLSX, XLS, CSV — maksimal 10MB</p>
+                        <p class="text-xs text-gray-400 mt-2">XLSX, XLS — maksimal 10MB</p>
                     </div>
 
                     <!-- Selected state — hidden by default -->
@@ -119,7 +119,7 @@
                         <p class="text-xs text-gray-400 mt-2">Klik untuk ganti file</p>
                     </div>
 
-                    <input id="file" name="file" type="file" class="sr-only" accept=".xlsx,.xls,.csv" required>
+                    <input id="file" name="file" type="file" class="sr-only" accept=".xlsx,.xls" required>
                 </div>
 
                 @error('file')
@@ -183,7 +183,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">File</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Marketplace</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status Upload</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hasil</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
                     </tr>
@@ -234,6 +234,9 @@
                                 <div>Sukses: {{ $log->baris_sukses }}</div>
                                 @if($log->baris_gagal > 0)
                                     <div class="text-red-600">Gagal: {{ $log->baris_gagal }}</div>
+                                @endif
+                                @if(($log->baris_dilewati ?? 0) > 0)
+                                    <div class="text-yellow-600 text-xs">Dibatalkan: {{ $log->baris_dilewati }}</div>
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
@@ -417,11 +420,11 @@
         if (!files.length) return;
 
         const file = files[0];
-        const allowed = ['.xlsx', '.xls', '.csv'];
+        const allowed = ['.xlsx', '.xls'];
         const ext = '.' + file.name.split('.').pop().toLowerCase();
 
         if (!allowed.includes(ext)) {
-            alert('Format tidak didukung. Gunakan XLSX, XLS, atau CSV.');
+            alert('Format tidak didukung. Gunakan XLSX atau XLS.');
             return;
         }
 

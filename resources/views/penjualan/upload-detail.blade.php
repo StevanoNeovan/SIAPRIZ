@@ -88,14 +88,76 @@
                     <dt class="text-sm font-medium text-gray-500">Gagal Diproses</dt>
                     <dd class="mt-1 text-sm text-red-600 font-semibold">{{ $log->baris_gagal }} transaksi</dd>
                 </div>
+
+                <div>
+                    <dt class="text-sm font-medium text-gray-500">Transaksi Dibatalkan</dt>
+                    <dd class="mt-1 text-sm text-yellow-600 font-semibold"> {{ $log->baris_dilewati ?? 0 }} transaksi </dd>
+                </div>
             </dl>
             
             @if($log->pesan_error)
-                <div class="mt-6">
-                    <dt class="text-sm font-medium text-gray-500 mb-2">Pesan Error</dt>
-                    <dd class="text-sm text-red-600 bg-red-50 p-4 rounded border border-red-200">
-                        <pre class="whitespace-pre-wrap">{{ $log->pesan_error }}</pre>
-                    </dd>
+                @php
+                    $pesanError = $log->pesan_error ?? '';
+                    $isFormatError = str_contains(strtolower($pesanError), 'format')
+                        || str_contains(strtolower($pesanError), 'header')
+                        || str_contains(strtolower($pesanError), 'kolom')
+                        || str_contains(strtolower($pesanError), 'column')
+                        || str_contains(strtolower($pesanError), 'tidak dikenali')
+                        || str_contains(strtolower($pesanError), 'unrecognized');
+                @endphp
+                <div class="mt-6 rounded-lg border border-red-200 bg-red-50 p-5">
+                    <div class="flex items-start gap-3">
+                        <div class="flex-shrink-0 mt-0.5">
+                            <svg class="h-6 w-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            @if($isFormatError)
+                                <h4 class="text-sm font-semibold text-red-800 mb-1">Format File Tidak Dikenali</h4>
+                                <p class="text-sm text-red-700 mb-3">
+                                    Sistem tidak dapat memproses file ini karena format kolomnya tidak sesuai dengan
+                                    <strong>{{ $log->marketplace->nama_marketplace }}</strong>.
+                                    Pastikan file yang diupload adalah laporan resmi yang diunduh langsung dari halaman penjualan marketplace tersebut.
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ route('penjualan.template') }}"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-red-300 text-red-700 rounded-md text-xs font-medium hover:bg-red-50 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                        Download Template SIAPRIZ
+                                    </a>
+                                    <a href="{{ route('penjualan.upload') }}"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-md text-xs font-medium hover:bg-red-700 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                        </svg>
+                                        Coba Upload Ulang
+                                    </a>
+                                </div>
+                            @else
+                                <h4 class="text-sm font-semibold text-red-800 mb-1">Terjadi Kesalahan Saat Memproses File</h4>
+                                <p class="text-sm text-red-700 mb-3">
+                                    Proses upload gagal. Pastikan file tidak rusak dan coba upload ulang.
+                                    Jika masalah berlanjut, hubungi administrator sistem.
+                                </p>
+                                <a href="{{ route('penjualan.upload') }}"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-md text-xs font-medium hover:bg-red-700 transition">
+                                    Coba Upload Ulang
+                                </a>
+                            @endif
+                            <details class="mt-4">
+                                <summary class="text-xs text-red-500 cursor-pointer hover:text-red-700 select-none">
+                                    Lihat detail teknis (untuk administrator)
+                                </summary>
+                                <pre class="mt-2 whitespace-pre-wrap text-xs text-red-600 bg-red-100 p-3 rounded border border-red-200 overflow-x-auto">{{ $pesanError }}</pre>
+                            </details>
+                        </div>
+                    </div>
                 </div>
             @endif
         </div>

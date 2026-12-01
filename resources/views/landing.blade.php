@@ -2,1307 +2,887 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIAPRIZ - Smart Sales Performance System for Multi-Marketplace Businesses</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SIAPRIZ — Sistem Informasi Akuntansi Penjualan Multi-Marketplace</title>
+    <meta name="description" content="SIAPRIZ menyatukan laporan penjualan Shopee, Tokopedia, dan Lazada ke dalam satu pembukuan dan dashboard untuk UKM. Cukup unggah file laporan.">
     <link rel="icon" type="image/png" href="{{ asset('images/icon-siapriz.png') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>document.documentElement.classList.add('js');</script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            /* Brand — diambil dari logo SIAPRIZ */
+            --navy-950: #0A1433;
+            --navy-900: #0F1D47;
+            --navy-800: #1E3A8A;
+            --navy-700: #1E40AF;
+            --navy-100: #E0E7FF;
+            --navy-50:  #EEF2FF;
+            --pink-500: #FF2D8D;
+            --pink-600: #D6106E;
+            --pink-400: #FF5CA8;
+            --pink-100: #FFD6EA;
+            --pink-50:  #FFF0F7;
+            --sky-400:  #3BA4F5;
+
+            /* Netral */
+            --ink:     #0F172A;
+            --muted:   #475569;
+            --subtle:  #64748B;
+            --line:    #E2E8F0;
+            --line-2:  #CBD5E1;
+            --surface: #F8FAFC;
+            --white:   #FFFFFF;
+
+            /* Di atas latar gelap */
+            --on-dark:        #FFFFFF;
+            --on-dark-muted:  rgba(255, 255, 255, 0.74);
+            --on-dark-line:   rgba(255, 255, 255, 0.14);
+            --on-dark-fill:   rgba(255, 255, 255, 0.06);
+            --grid-line:      rgba(255, 255, 255, 0.05);
+            --glow:           rgba(255, 45, 141, 0.16);
+            --shadow-frame:   0 40px 80px -24px rgba(10, 20, 51, 0.45);
+            --shadow-card:    0 1px 2px rgba(15, 23, 42, 0.04);
+
+            --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --nav-h: 72px;
+            --gutter: clamp(16px, 4vw, 32px);
+            --section-y: clamp(72px, 10vw, 128px);
+            --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
         }
 
-        :root {
-            --primary-pink: #FF1B8D;
-            --primary-blue: #1E40AF;
-            --gradient-pink: linear-gradient(135deg, #FF1B8D 0%, #FF6B9D 100%);
-            --gradient-blue: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
-            --gradient-hero: linear-gradient(135deg, #1E40AF 0%, #3B82F6 50%, #FF1B8D 100%);
-            --dark: #0F172A;
-            --light: #F8FAFC;
-            --gray-100: #F1F5F9;
-            --gray-200: #E2E8F0;
-            --gray-700: #334155;
-            --gray-800: #1E293B;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            color: var(--dark);
-            background: var(--light);
+            font-family: var(--font);
+            font-size: 1.0625rem;
+            line-height: 1.6;
+            color: var(--ink);
+            background: var(--white);
+            -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, h5 {
-            font-family: 'Sora', sans-serif;
+        img, svg { display: block; max-width: 100%; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+        ul, ol { list-style: none; }
+        h1, h2, h3, h4 { line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+        p { text-wrap: pretty; }
+
+        :focus-visible { outline: 2px solid var(--pink-500); outline-offset: 3px; border-radius: 4px; }
+
+        .container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--gutter); }
+        section[id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+
+        .i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .i-sm { width: 16px; height: 16px; }
+
+        .skip-link {
+            position: absolute; left: 16px; top: -100px; z-index: 200;
+            background: var(--white); color: var(--ink); padding: 10px 16px; border-radius: var(--radius-sm);
         }
+        .skip-link:focus { top: 12px; }
 
-        /* Navigation */
-        nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background: transparent;
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            transition: all 0.4s ease;
-        }
-
-        nav.scrolled {
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            border-bottom: 1px solid var(--gray-200);
-        }
-
-
-        @keyframes slideDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        .nav-container {
-            max-width: 1250px;
-            margin: 0 auto;
-            padding: 1.2rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .logo-text {
-            font-size: 1.8rem;
-            font-weight: 800;
-            background: var(--gradient-pink);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
+        /* ---------- Tombol ---------- */
         .btn {
-            padding: 0.75rem 1.8rem;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 0.95rem;
-            border: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 48px; padding: 0 22px;
+            border-radius: 10px; font-size: 1rem; font-weight: 600; line-height: 1;
+            border: 1px solid transparent;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 150ms var(--ease);
+            white-space: nowrap;
         }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary { background: var(--pink-500); color: var(--navy-950); }
+        .btn-primary:hover { background: var(--pink-400); }
+        .btn-ghost-dark { color: var(--on-dark); border-color: var(--on-dark-line); }
+        .btn-ghost-dark:hover { background: var(--on-dark-fill); border-color: var(--on-dark-muted); }
+        .btn-sm { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; }
 
-        .btn-outline {
-            background: var(--primary-blue);
-            color: white;
-            border: 2px solid var(--primary-blue);
+        /* ---------- Navigasi ---------- */
+        .site-header {
+            position: fixed; inset: 0 0 auto 0; z-index: 100;
+            height: var(--nav-h);
+            border-bottom: 1px solid transparent;
+            transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
         }
+        .site-header.is-solid { background: var(--white); border-color: var(--line); }
+        .nav { height: 100%; display: flex; align-items: center; gap: 32px; }
+        .brand { position: relative; display: block; height: 36px; width: 136px; flex-shrink: 0; }
+        .brand img { position: absolute; inset: 0; height: 36px; width: auto; transition: opacity 200ms var(--ease); }
+        .brand .logo-color { opacity: 0; }
+        .is-solid .brand .logo-white { opacity: 0; }
+        .is-solid .brand .logo-color { opacity: 1; }
 
-        .btn-outline:hover {
-            background: var(--primary-blue);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
+        .nav-links { display: flex; gap: 4px; margin-inline: auto; }
+        .nav-links a {
+            display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+            font-size: 0.9375rem; font-weight: 500; color: var(--on-dark-muted);
+            border-radius: var(--radius-sm); transition: color 150ms var(--ease);
         }
+        .nav-links a:hover { color: var(--on-dark); }
+        .is-solid .nav-links a { color: var(--muted); }
+        .is-solid .nav-links a:hover { color: var(--ink); }
 
-        .btn-primary {
-            background: var(--gradient-pink);
-            color: white;
-            border: none;
-            box-shadow: 0 10px 30px rgba(255, 27, 141, 0.3);
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .nav-login {
+            display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+            font-size: 0.9375rem; font-weight: 600; color: var(--on-dark); transition: color 150ms var(--ease);
         }
+        .is-solid .nav-login { color: var(--ink); }
+        .nav-login:hover { color: var(--pink-500); }
+        .is-solid .nav-login:hover { color: var(--pink-600); }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 40px rgba(255, 27, 141, 0.4);
+        .nav-toggle {
+            display: none; width: 44px; height: 44px; align-items: center; justify-content: center;
+            border-radius: var(--radius-sm); color: var(--on-dark);
         }
+        .is-solid .nav-toggle { color: var(--ink); }
+        .nav-toggle .i-close { display: none; }
+        .nav-toggle[aria-expanded="true"] .i-open { display: none; }
+        .nav-toggle[aria-expanded="true"] .i-close { display: block; }
 
-        .logo-img {
-            height: 40px;
-            width: auto;
-            display: block;
+        .mobile-menu {
+            display: none; position: absolute; top: var(--nav-h); left: 0; right: 0;
+            background: var(--white); border-bottom: 1px solid var(--line);
+            padding: 8px var(--gutter) 20px;
         }
+        .mobile-menu.is-open { display: block; }
+        .mobile-menu a:not(.btn) {
+            display: flex; align-items: center; min-height: 48px;
+            font-weight: 500; color: var(--ink); border-bottom: 1px solid var(--line);
+        }
+        .mobile-menu .mobile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+        .mobile-menu .btn-outline { border-color: var(--line-2); color: var(--ink); }
 
-
-        /* Hero Section */
+        /* ---------- Hero ---------- */
         .hero {
-            padding: 8rem 2rem 6rem;
-            background: var(--gradient-hero);
-            position: relative;
-            overflow: hidden;
+            position: relative; isolation: isolate; overflow: hidden;
+            padding-top: calc(var(--nav-h) + clamp(56px, 9vw, 104px));
+            color: var(--on-dark);
+            background: linear-gradient(to bottom,
+                var(--navy-950) 0,
+                var(--navy-950) calc(100% - 380px),
+                var(--white) calc(100% - 60px));
         }
-
         .hero::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                radial-gradient(circle at 20% 50%, rgba(255, 27, 141, 0.2) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.2) 0%, transparent 50%);
-            animation: pulse 8s ease-in-out infinite;
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 64px 64px;
+            -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 20%, #000 20%, transparent 75%);
+                    mask-image: radial-gradient(ellipse 70% 50% at 50% 20%, #000 20%, transparent 75%);
         }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 0.5; }
-            50% { opacity: 1; }
-        }
-
-        .hero-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero-badge {
-            display: inline-block;
-            padding: 0.5rem 1.5rem;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            border-radius: 50px;
-            color: white;
-            font-weight: 600;
-            margin-bottom: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            animation: fadeInUp 0.8s ease-out 0.2s both;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
+        .hero-copy { text-align: center; max-width: 1080px; margin-inline: auto; }
+        .eyebrow-dark { font-size: 0.9375rem; font-weight: 500; color: var(--on-dark-muted); margin-bottom: 20px; }
         .hero h1 {
-            font-size: 4rem;
-            font-weight: 800;
-            color: white;
-            margin-bottom: 1.5rem;
-            line-height: 1.2;
-            animation: fadeInUp 0.8s ease-out 0.4s both;
-        }
-
-        .hero-subtitle {
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.95);
-            max-width: 800px;
-            margin: 0 auto 3rem;
-            line-height: 1.7;
-            font-weight: 400;
-            animation: fadeInUp 0.8s ease-out 0.6s both;
-        }
-
-        .hero-cta {
-            display: flex;
-            gap: 1.2rem;
-            justify-content: flex-start;   /* geser ke kiri */
-            align-items: center;
-            margin-top: 1.8rem;
-        }
-
-
-        .btn-hero {
-            padding: 1rem 2rem;
-            font-size: 1.1rem;
-            font-weight: 700;
-        }
-
-        .btn-white {
-            background: white;
-            color: var(--primary-blue);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        .btn-white:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Section Styles */
-        section {
-            padding: 6rem 2rem;
-            position: relative;
-        }
-
-        .section-light {
-            background: var(--light);
-        }
-
-        .section-gray {
-            background: var(--gray-100);
-        }
-
-        .section-dark {
-            background: var(--dark);
-            color: white;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-tag {
-            display: inline-block;
-            padding: 0.5rem 1.2rem;
-            background: rgba(255, 27, 141, 0.1);
-            color: var(--primary-pink);
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin-bottom: 1rem;
-            line-height: 1.2;
-        }
-
-        .section-subtitle {
-            font-size: 1.2rem;
-            color: var(--gray-700);
-            max-width: 700px;
-            margin: 0 auto;
-            line-height: 1.7;
-        }
-
-        /* Problem Section */
-        .problem-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .problem-visual {
-            background: var(--gradient-blue);
-            padding: 3rem;
-            border-radius: 30px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(30, 64, 175, 0.3);
-        }
-
-        .problem-visual::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            animation: rotate 20s linear infinite;
-        }
-
-        @keyframes rotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .problem-icons {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .problem-icon-card {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            padding: 2rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            text-align: center;
-            color: white;
-            transition: transform 0.3s ease;
-        }
-
-        .problem-icon-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .problem-icon-card svg {
-            width: 50px;
-            height: 50px;
-            margin-bottom: 1rem;
-        }
-
-        .problem-list {
-            list-style: none;
-        }
-
-        .problem-list li {
-            padding: 1.2rem 0;
-            border-bottom: 1px solid var(--gray-200);
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .problem-list li:last-child {
-            border-bottom: none;
-        }
-
-        .problem-list li::before {
-            content: '✕';
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            background: rgba(255, 27, 141, 0.1);
-            color: var(--primary-pink);
-            border-radius: 50%;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .problem-conclusion {
-            margin-top: 2rem;
-            padding: 1.5rem;
-            background: rgba(255, 27, 141, 0.05);
-            border-left: 4px solid var(--primary-pink);
-            border-radius: 10px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--primary-pink);
-        }
-
-        /* Solution Section */
-        .solution-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .solution-text h3 {
-            font-size: 2rem;
-            margin-bottom: 1.5rem;
-            color: var(--primary-blue);
-        }
-
-        .solution-text p {
-            font-size: 1.1rem;
-            line-height: 1.8;
-            color: var(--gray-700);
-            margin-bottom: 1rem;
-        }
-
-        .solution-highlight {
-            background: linear-gradient(135deg, rgba(255, 27, 141, 0.1) 0%, rgba(30, 64, 175, 0.1) 100%);
-            padding: 2rem;
-            border-radius: 20px;
-            margin-top: 2rem;
-            border: 2px solid rgba(255, 27, 141, 0.2);
-        }
-
-        .solution-highlight p {
-            font-weight: 600;
-            color: var(--dark);
-            margin: 0;
-        }
-
-        /* Benefits Grid */
-        .benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 2rem;
-        }
-
-        .benefit-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .benefit-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary-pink);
-        }
-
-        .benefit-icon {
-            width: 60px;
-            height: 60px;
-            background: var(--gradient-pink);
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .benefit-card h4 {
-            font-size: 1.4rem;
-            margin-bottom: 1rem;
-            color: var(--dark);
-        }
-
-        .benefit-card p {
-            color: var(--gray-700);
-            line-height: 1.7;
-        }
-
-        /* Features Grid */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 2.5rem;
-        }
-
-        .feature-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
-        }
-
-        .feature-number {
-            width: 50px;
-            height: 50px;
-            background: var(--gradient-blue);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.3rem;
-            margin: 0 auto 1.5rem;
-        }
-
-        .feature-card h4 {
-            font-size: 1.3rem;
-            margin-bottom: 1rem;
-            color: var(--dark);
-        }
-
-        .feature-card p {
-            color: var(--gray-700);
-            line-height: 1.7;
-        }
-
-        /* Steps Section */
-        .steps-container {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 2rem;
-            position: relative;
-        }
-
-        .steps-container::before {
-            content: '';
-            position: absolute;
-            top: 40px;
-            left: 12%;
-            right: 12%;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary-blue) 0%, var(--primary-pink) 100%);
-            z-index: 0;
-        }
-
-        .step-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-        }
-
-        .step-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
-        }
-
-        .step-number {
-            width: 80px;
-            height: 80px;
-            background: var(--gradient-pink);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 2rem;
-            margin: 0 auto 1.5rem;
-            box-shadow: 0 10px 30px rgba(255, 27, 141, 0.3);
-        }
-
-        .step-card h4 {
-            font-size: 1.1rem;
-            margin-bottom: 0.8rem;
-            color: var(--dark);
-        }
-
-        .step-card p {
-            color: var(--gray-700);
-            line-height: 1.6;
-            font-size: 0.95rem;
-        }
-
-        /* Target Audience */
-        .audience-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 2rem;
-        }
-
-        .audience-card {
-            background: linear-gradient(135deg, rgba(30, 64, 175, 0.05) 0%, rgba(255, 27, 141, 0.05) 100%);
-            padding: 2.5rem;
-            border-radius: 25px;
-            border: 2px solid rgba(255, 27, 141, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .audience-card:hover {
-            transform: scale(1.03);
-            border-color: var(--primary-pink);
-            background: linear-gradient(135deg, rgba(30, 64, 175, 0.1) 0%, rgba(255, 27, 141, 0.1) 100%);
-        }
-
-        .audience-card h4 {
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            color: var(--primary-blue);
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-        }
-
-        .audience-card h4::before {
-            content: '✓';
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 35px;
-            height: 35px;
-            background: var(--gradient-pink);
-            color: white;
-            border-radius: 50%;
-            font-weight: 700;
-        }
-
-        /* CTA Section */
-        .cta-section {
-            background: var(--gradient-hero);
-            text-align: center;
-            padding: 5rem 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cta-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
-        }
-
-        .cta-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .cta-section h2 {
-            font-size: 3rem;
-            color: white;
-            margin-bottom: 1.5rem;
-        }
-
-        .cta-section p {
-            font-size: 1.3rem;
-            color: rgba(255, 255, 255, 0.9);
-            margin-bottom: 2.5rem;
-            max-width: 700px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        /* Footer Updated */
-            footer {
-            background: var(--dark);
-            color: white;
-            padding: 0rem 2rem 2rem;
-        }
-
-        .footer-main {
-            margin-bottom: 3rem;
-        }
-
-        .footer-columns {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 3rem;
-            margin-bottom: 3rem;
-            padding-bottom: 3rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .footer-column h4 {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.6);
-            margin-bottom: 1.5rem;
-            letter-spacing: 0.5px;
-        }
-
-        .footer-column ul {
-            list-style: none;
-        }
-
-        .footer-column ul li {
-            margin-bottom: 0.8rem;
-        }
-
-        .footer-column ul li a {
-            color: rgba(255, 255, 255, 0.9);
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: color 0.3s ease;
-        }
-
-        .footer-column ul li a:hover {
-            color: var(--primary-pink);
-        }
-
-        .footer-locations {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 2rem;
-            padding-bottom: 3rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .location h5 {
-            font-size: 1rem;
-            font-weight: 700;
-            margin-bottom: 0.8rem;
-            color: white;
-        }
-
-        .location p {
-            font-size: 0.85rem;
-            line-height: 1.6;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 2rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .footer-logo-img {
-            height: 50px;
-            width: auto;
-        }
-
-        .footer-social {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .footer-social a {
-            color: rgba(255, 255, 255, 0.6);
-            transition: color 0.3s ease;
-        }
-
-        .footer-social a:hover {
-            color: var(--primary-pink);
-        }
-
-        .footer-social svg {
-            width: 24px;
-            height: 24px;
-        }
-
-        .footer-copyright {
-            text-align: center;
-            padding-top: 2rem;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.9rem;
-        }
-
-        /* Responsive Footer */
+            font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+            line-height: 1.04; letter-spacing: -0.035em; font-weight: 700;
+        }
+        .hero h1 em { font-style: normal; color: var(--pink-500); }
+        .hero-sub {
+            max-width: 600px; margin: 24px auto 0;
+            font-size: clamp(1.0625rem, 1.6vw, 1.1875rem); color: var(--on-dark-muted);
+        }
+        .hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+
+        /* ---------- Mock dashboard ---------- */
+        .hero-visual { position: relative; margin-top: clamp(56px, 8vw, 88px); }
+        .hero-visual::before {
+            content: ''; position: absolute; z-index: -1; left: 50%; top: -60px;
+            width: min(900px, 90%); height: 420px; transform: translateX(-50%);
+            background: radial-gradient(closest-side, var(--glow), transparent);
+        }
+        .mock-frame {
+            position: relative; max-width: 1120px; margin-inline: auto;
+            max-height: clamp(320px, 52vw, 640px); overflow: hidden;
+            padding: 10px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            background: var(--on-dark-fill); border: 1px solid var(--on-dark-line); border-bottom: 0;
+            box-shadow: var(--shadow-frame);
+        }
+        .mock-frame::after {
+            content: ''; position: absolute; inset: auto 0 0 0; height: 40%; pointer-events: none;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white) 92%);
+        }
+        .mock-frame img {
+            display: block; width: 100%; height: auto;
+            border-radius: var(--radius) var(--radius) 0 0;
+            background: var(--surface);
+        }
+
+        /* ---------- Strip marketplace ---------- */
+        .channels { padding: 40px 0 8px; text-align: center; }
+        .channels p { color: var(--subtle); font-size: 0.9375rem; font-weight: 500; }
+        .channel-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px clamp(40px, 8vw, 96px); margin-top: 20px; }
+        .channel-list li { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.03em; color: var(--subtle); }
+
+        /* ---------- Section umum ---------- */
+        .section { padding-block: var(--section-y); }
+        .section-surface { background: var(--surface); }
+        .kicker { display: block; font-size: 0.875rem; font-weight: 700; color: var(--pink-600); margin-bottom: 14px; }
+        .h2 { font-size: clamp(1.875rem, 3.6vw, 2.875rem); }
+        .lead { margin-top: 18px; font-size: 1.125rem; color: var(--muted); max-width: 60ch; }
+        .section-head { max-width: 760px; margin-bottom: clamp(48px, 7vw, 72px); }
+
+        /* Masalah */
+        .problem { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
+        .problem-list li { display: grid; grid-template-columns: 40px 1fr; gap: 16px; padding: 22px 0; border-top: 1px solid var(--line); }
+        .problem-list li:last-child { border-bottom: 1px solid var(--line); }
+        .problem-list .num { font-size: 0.875rem; font-weight: 600; color: var(--subtle); font-variant-numeric: tabular-nums; padding-top: 2px; }
+        .problem-list h3 { font-size: 1.125rem; letter-spacing: -0.015em; }
+        .problem-list p { color: var(--muted); margin-top: 4px; }
+        .problem-close { margin-top: 28px; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; }
+        .problem-close span { color: var(--pink-600); }
+
+        /* Fitur */
+        .feature-rows { display: grid; gap: clamp(72px, 10vw, 120px); }
+        .feature-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 88px); align-items: center; }
+        .feature-row:nth-child(even) .feature-text { order: 2; }
+        .feature-text h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+        .feature-text > p { margin-top: 16px; color: var(--muted); max-width: 52ch; }
+        .checks { margin-top: 24px; display: grid; gap: 12px; }
+        .checks li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink); font-size: 1rem; }
+        .checks .i { color: var(--pink-600); margin-top: 3px; }
+
+        .panel {
+            background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+            padding: clamp(20px, 3.5vw, 36px);
+        }
+        .ui-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+
+        /* Visual: unggah */
+        .dropzone {
+            border: 1.5px dashed var(--line-2); border-radius: var(--radius); padding: 24px; text-align: center;
+            background: var(--white); color: var(--muted); font-size: 0.9375rem;
+        }
+        .dropzone .i { margin: 0 auto 10px; color: var(--navy-700); width: 24px; height: 24px; }
+        .dropzone b { color: var(--ink); font-weight: 600; }
+        .dropzone small { display: block; margin-top: 4px; color: var(--subtle); font-size: 0.8125rem; }
+        .files { margin-top: 14px; display: grid; gap: 10px; }
+        .file { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; }
+        .file > div { min-width: 0; }
+        .file-ic { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--navy-50); color: var(--navy-700); display: grid; place-items: center; }
+        .file-name { font-size: 0.9375rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-meta { font-size: 0.8125rem; color: var(--subtle); }
+        .progress { height: 4px; background: var(--line); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+        .progress span { display: block; height: 100%; width: 64%; background: var(--pink-500); border-radius: inherit; }
+        .status { font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .status-done { color: var(--navy-700); }
+        .status-run { color: var(--pink-600); }
+        .status-wait { color: var(--subtle); }
+
+        /* Visual: perbandingan */
+        .compare { padding: 20px; }
+        .compare-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .compare-head h4 { font-size: 1rem; letter-spacing: -0.01em; }
+        .seg { display: inline-flex; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 600; }
+        .seg span { padding: 5px 10px; border-radius: 6px; color: var(--subtle); }
+        .seg .on { background: var(--white); color: var(--ink); box-shadow: var(--shadow-card); }
+        .bars { margin-top: 22px; display: grid; gap: 18px; }
+        .bar-row-top { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+        .bar-row-top span { color: var(--muted); }
+        .bar-row-top b { font-weight: 600; }
+        .bar-track { height: 10px; margin-top: 8px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+        .bar-track span { display: block; height: 100%; border-radius: inherit; }
+        .fill-pink { background: var(--pink-500); }
+        .fill-navy { background: var(--navy-700); }
+        .fill-sky  { background: var(--sky-400); }
+        .compare-foot { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; gap: 12px; }
+        .compare-foot div span { display: block; font-size: 0.8125rem; color: var(--subtle); }
+        .compare-foot div b { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+
+        /* Visual: laporan */
+        .report { padding: 22px; }
+        .report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+        .report-head h4 { font-size: 1rem; letter-spacing: -0.01em; }
+        .report-head p { font-size: 0.8125rem; color: var(--subtle); margin-top: 2px; }
+        .report-rows li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+        .report-rows li span { color: var(--muted); }
+        .report-rows li b { font-weight: 600; text-align: right; }
+        .report-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+        .report-foot small { color: var(--subtle); font-size: 0.8125rem; }
+        .btn-mini { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: var(--radius-sm); background: var(--navy-950); color: var(--on-dark); font-size: 0.875rem; font-weight: 600; }
+
+        .minor-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); margin-top: clamp(72px, 10vw, 120px); padding-top: 48px; border-top: 1px solid var(--line); }
+        .minor-features .i { color: var(--pink-600); width: 22px; height: 22px; }
+        .minor-features h3 { font-size: 1.125rem; letter-spacing: -0.015em; margin-top: 16px; }
+        .minor-features p { color: var(--muted); margin-top: 6px; font-size: 1rem; }
+
+        /* Cara kerja */
+        .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; counter-reset: step; }
+        .step { position: relative; padding-top: 28px; border-top: 2px solid var(--line); }
+        .step::before {
+            content: ''; position: absolute; top: -2px; left: 0; width: 48px; height: 2px; background: var(--pink-500);
+        }
+        .step-num { font-size: 0.875rem; font-weight: 700; color: var(--pink-600); font-variant-numeric: tabular-nums; }
+        .step h3 { font-size: 1.1875rem; letter-spacing: -0.015em; margin-top: 10px; }
+        .step p { color: var(--muted); margin-top: 8px; font-size: 1rem; }
+
+        /* Untuk siapa */
+        .audience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+        .audience li { padding: clamp(24px, 4vw, 40px); }
+        .audience li:nth-child(odd) { border-right: 1px solid var(--line); }
+        .audience li:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+        .audience h3 { font-size: 1.25rem; letter-spacing: -0.015em; }
+        .audience p { color: var(--muted); margin-top: 10px; }
+
+        /* FAQ */
+        .faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(40px, 7vw, 96px); align-items: start; }
+        .faq-list details { border-top: 1px solid var(--line); }
+        .faq-list details:last-child { border-bottom: 1px solid var(--line); }
+        .faq-list summary {
+            list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px;
+            min-height: 64px; padding: 18px 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em;
+        }
+        .faq-list summary::-webkit-details-marker { display: none; }
+        .faq-list summary .i { color: var(--subtle); transition: transform 200ms var(--ease); }
+        .faq-list details[open] summary .i { transform: rotate(180deg); }
+        .faq-list summary:hover { color: var(--navy-700); }
+        .faq-list .answer { padding: 0 48px 22px 0; color: var(--muted); }
+
+        /* CTA */
+        .cta {
+            position: relative; isolation: isolate; overflow: hidden;
+            background: var(--navy-950); color: var(--on-dark); border-radius: 24px;
+            padding: clamp(48px, 8vw, 96px) var(--gutter); text-align: center;
+        }
+        .cta::before {
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 64px 64px;
+            -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000, transparent 75%);
+                    mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000, transparent 75%);
+        }
+        .cta h2 { font-size: clamp(1.875rem, 4vw, 3rem); max-width: 18ch; margin-inline: auto; }
+        .cta p { color: var(--on-dark-muted); margin: 18px auto 0; max-width: 52ch; font-size: 1.125rem; }
+        .cta .hero-cta { margin-top: 32px; }
+
+        /* Footer */
+        .site-footer { background: var(--navy-950); color: var(--on-dark-muted); margin-top: var(--section-y); padding: 64px 0 32px; font-size: 0.9375rem; }
+        .footer-top { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 40px; }
+        .footer-top img { height: 36px; width: auto; }
+        .footer-top > div > p { margin-top: 16px; max-width: 36ch; }
+        .footer-top h2 { font-size: 0.875rem; font-weight: 700; color: var(--on-dark); letter-spacing: 0; }
+        .footer-top ul { margin-top: 12px; display: grid; gap: 2px; }
+        .footer-top ul a { display: inline-flex; align-items: center; min-height: 36px; transition: color 150ms var(--ease); }
+        .footer-top ul a:hover { color: var(--on-dark); }
+        .footer-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--on-dark-line); font-size: 0.875rem; }
+
+        /* ---------- Motion ---------- */
+        .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+        .js .reveal.is-visible { opacity: 1; transform: none; }
+        .hero-visual .mock-frame { animation: rise 800ms var(--ease) 120ms both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .js .reveal { opacity: 1; transform: none; }
+        }
+
+        /* ---------- Responsif ---------- */
         @media (max-width: 1024px) {
-            .footer-columns,
-            .footer-locations {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .nav-links { display: none; }
+            .nav-actions { margin-left: auto; }
+            .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
+            .footer-top { grid-template-columns: 1fr 1fr; }
+            .footer-top > div:first-child { grid-column: 1 / -1; }
         }
 
-        @media (max-width: 768px) {
-                .footer-columns,
-                .footer-locations {
-                grid-template-columns: 1fr;
-            }
-    
-            .footer-bottom {
-                flex-direction: column;
-                gap: 2rem;
-                text-align: center;
-            }
+        @media (max-width: 860px) {
+            .problem, .faq { grid-template-columns: minmax(0, 1fr); }
+            .feature-row { grid-template-columns: minmax(0, 1fr); }
+            .feature-row:nth-child(even) .feature-text { order: 0; }
+            .minor-features { grid-template-columns: minmax(0, 1fr); }
         }
 
-
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .hero h1 {
-                font-size: 3rem;
-            }
-
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .steps-container {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .steps-container::before {
-                display: none;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-container {
-                padding: 1rem;
-            }
-
-            .hero {
-                padding: 8rem 1.5rem 4rem;
-            }
-
-            .hero h1 {
-                font-size: 2.2rem;
-            }
-
-            .hero-subtitle {
-                font-size: 1.1rem;
-            }
-
-            .hero-cta {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .problem-content,
-            .solution-content {
-                grid-template-columns: 1fr;
-            }
-
-            .benefits-grid,
-            .features-grid,
-            .audience-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .steps-container {
-                grid-template-columns: 1fr;
-            }
-
-            .section-title {
-                font-size: 2rem;
-            }
-
-            .cta-section h2 {
-                font-size: 2rem;
-            }
-        }
-
-        
-
-
-        /* Scroll animations */
-        .fade-in {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .hero-split {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 4rem;
-            align-items: center;
-            text-align: left;
-        }
-
-        .hero-text h1 {
-            font-size: 3.8rem;
-        }
-
-        .hero-image img {
-            width: 100%;
-            max-width: none;
-            border-radius: 0;     /* hilangkan sudut melengkung */
-            box-shadow: none;    /* hilangkan bayangan */
-            animation: float 6s ease-in-out infinite; /* boleh tetap pakai */
-        }
-
-
-        @keyframes float {
-            0%,100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); }
-        }
-
-        /* Mobile */
-        @media (max-width: 768px) {
-            .hero-split {
-            grid-template-columns: 1fr;
-            text-align: center;
-            }
+        @media (max-width: 640px) {
+            .nav-actions { display: none; }
+            .nav-toggle { display: inline-flex; margin-left: auto; }
+            .hero-cta .btn { flex: 1 1 100%; }
+            .steps { grid-template-columns: minmax(0, 1fr); }
+            .audience { grid-template-columns: minmax(0, 1fr); }
+            .audience li:nth-child(odd) { border-right: 0; }
+            .audience li:not(:last-child) { border-bottom: 1px solid var(--line); }
+            .compare-foot { grid-template-columns: 1fr 1fr; }
+            .faq-list .answer { padding-right: 0; }
+            .footer-top { grid-template-columns: minmax(0, 1fr); }
+            .hero { background: linear-gradient(to bottom, var(--navy-950) 0, var(--navy-950) calc(100% - 140px), var(--white) 100%); }
+            .mock-frame { padding: 6px; max-height: 340px; margin-right: calc(-1 * var(--gutter)); border-right: 0; border-top-right-radius: 0; }
+            .mock-frame img { width: 170%; max-width: none; border-top-right-radius: 0; }
+            .mock-frame::after { height: 25%; }
+            .channel-list { gap: 12px 28px; }
+            .channel-list li { font-size: 1.375rem; }
         }
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav>
-        <div class="nav-container">
-            <div class="logo-container">
-                <img src="{{ asset('images/logo-siapriz.png') }}" alt="SIAPRIZ Logo" class="logo-img">
+    <!-- Ikon (SVG sprite) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-ledger" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+    <!-- Navigasi -->
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav" aria-label="Navigasi utama">
+            <a href="{{ route('landing') }}" class="brand" aria-label="SIAPRIZ, ke beranda">
+                <img class="logo-white" src="{{ asset('images/logo-siapriz-white.png') }}" alt="" width="132" height="36">
+                <img class="logo-color" src="{{ asset('images/logo-siapriz.png') }}" alt="" width="135" height="36">
+            </a>
+
+            <div class="nav-links">
+                <a href="#fitur">Fitur</a>
+                <a href="#cara-kerja">Cara Kerja</a>
+                <a href="#untuk-siapa">Untuk Siapa</a>
+                <a href="#faq">FAQ</a>
             </div>
-            <div class="nav-buttons">
-                <a href="/login" class="btn btn-outline">Sign In</a>
-                <a href="/register" class="btn btn-primary">Registrasi</a>
+
+            <div class="nav-actions">
+                <a href="{{ route('login') }}" class="nav-login">Masuk</a>
+                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Daftar</a>
+            </div>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Buka menu">
+                <svg class="i i-open" aria-hidden="true"><use href="#i-menu"/></svg>
+                <svg class="i i-close" aria-hidden="true"><use href="#i-close"/></svg>
+            </button>
+        </nav>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#fitur">Fitur</a>
+            <a href="#cara-kerja">Cara Kerja</a>
+            <a href="#untuk-siapa">Untuk Siapa</a>
+            <a href="#faq">FAQ</a>
+            <div class="mobile-actions">
+                <a href="{{ route('login') }}" class="btn btn-outline">Masuk</a>
+                <a href="{{ route('register') }}" class="btn btn-primary">Daftar</a>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-container hero-split">
-    <div class="hero-text">
-        <div class="hero-badge">🚀 Smart Sales Performance System</div>
-        <h1>SIAPRIZ</h1>
-        <p class="hero-subtitle">
-            Kelola, analisis, dan pahami kinerja penjualan dari berbagai marketplace dalam satu dashboard yang simpel, cepat, dan siap pakai.
-        </p>
-        <div class="hero-cta">
-            <a href="/login" class="btn btn-hero btn-white">Mulai Sekarang</a>
-            <a href="#masalah-utama" class="btn btn-hero btn-primary">Pelajari Lebih Lanjut</a>
-        </div>
-    </div>
-
-    <div class="hero-image">
-        <img src="{{ asset('images/hero2.png') }}" alt="Dashboard SIAPRIZ">
-    </div>
-
-    </section>
-
-    <!-- Problem Section -->
-    <section id="masalah-utama" class="section-light">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag">Masalah Utama</span>
-                <h2 class="section-title">Data Penjualan Banyak, Tapi Tidak Pernah "Bicara"</h2>
-                <p class="section-subtitle">Berjualan di banyak marketplace itu bagus. Tapi datanya sering bermasalah.</p>
+    <main id="konten">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container hero-copy">
+                <p class="eyebrow-dark">Sistem Informasi Akuntansi Penjualan</p>
+                <h1>Satu pembukuan untuk semua <em>marketplace</em> Anda</h1>
+                <p class="hero-sub">
+                    Kelola dan analisis penjualan Shopee, Tokopedia, dan Lazada dalam satu dashboard.
+                    Cukup unggah file laporan, SIAPRIZ merapikan sisanya.
+                </p>
+                <div class="hero-cta">
+                    <a href="{{ route('register') }}" class="btn btn-primary">
+                        Daftar Sekarang
+                        <svg class="i i-sm" aria-hidden="true"><use href="#i-arrow"/></svg>
+                    </a>
+                    <a href="#cara-kerja" class="btn btn-ghost-dark">Lihat cara kerja</a>
+                </div>
             </div>
-            <div class="problem-content">
-                <div class="problem-visual fade-in">
-                    <div class="problem-icons">
-                        <div class="problem-icon-card">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                            <div>File Tersebar</div>
+
+            <div class="container hero-visual">
+                <div class="mock-frame">
+                    <picture>
+                        <source srcset="{{ asset('images/dashboard-siapriz.webp') }}" type="image/webp">
+                        <img src="{{ asset('images/dashboard-siapriz.png') }}"
+                             alt="Dashboard SIAPRIZ: filter periode, ringkasan total order, total pendapatan, total item terjual, rata-rata order, grafik tren penjualan harian, dan performa per marketplace."
+                             width="1418" height="942" fetchpriority="high">
+                    </picture>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marketplace yang didukung -->
+        <section class="channels" aria-labelledby="channels-title">
+            <div class="container">
+                <p id="channels-title">Membaca file laporan langsung dari</p>
+                <ul class="channel-list">
+                    <li>Shopee</li>
+                    <li>Tokopedia</li>
+                    <li>Lazada</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Masalah -->
+        <section class="section" id="masalah" aria-labelledby="masalah-title">
+            <div class="container problem">
+                <div class="reveal">
+                    <span class="kicker">Masalahnya</span>
+                    <h2 class="h2" id="masalah-title">Jualan di banyak marketplace, datanya tercecer di banyak file.</h2>
+                    <p class="lead">Berjualan di beberapa kanal membuka lebih banyak pembeli. Tapi setiap kanal punya laporannya sendiri.</p>
+                </div>
+                <div class="reveal">
+                    <ol class="problem-list">
+                        <li>
+                            <span class="num">01</span>
+                            <div><h3>File tersebar</h3><p>Laporan Shopee, Tokopedia, dan Lazada diunduh terpisah dan menumpuk di folder.</p></div>
+                        </li>
+                        <li>
+                            <span class="num">02</span>
+                            <div><h3>Format berbeda-beda</h3><p>Nama kolom, status pesanan, dan cara penulisan angka tidak sama di setiap marketplace.</p></div>
+                        </li>
+                        <li>
+                            <span class="num">03</span>
+                            <div><h3>Sulit dibandingkan</h3><p>Tanpa format yang seragam, membandingkan kinerja antar toko dan antar periode jadi pekerjaan manual.</p></div>
+                        </li>
+                        <li>
+                            <span class="num">04</span>
+                            <div><h3>Memakan waktu</h3><p>Rekap di spreadsheet menyita waktu setiap akhir bulan, dan rawan salah hitung.</p></div>
+                        </li>
+                    </ol>
+                    <p class="problem-close">Akhirnya keputusan bisnis diambil berdasarkan <span>feeling</span>, bukan data.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fitur -->
+        <section class="section section-surface" id="fitur" aria-labelledby="fitur-title">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="kicker">Fitur</span>
+                    <h2 class="h2" id="fitur-title">Dari file ekspor marketplace ke laporan yang siap dibaca.</h2>
+                    <p class="lead">SIAPRIZ adalah sistem informasi akuntansi penjualan yang mengubah data transaksi dari berbagai marketplace menjadi pembukuan dan dashboard kinerja yang mudah dipahami.</p>
+                </div>
+
+                <div class="feature-rows">
+                    <!-- 1. Unggah -->
+                    <div class="feature-row">
+                        <div class="feature-text reveal">
+                            <h3>Unggah laporan dari tiga marketplace, tanpa template</h3>
+                            <p>SIAPRIZ mengenali format file ekspor Shopee, Tokopedia, dan Lazada, lalu menyeragamkan kolom dan status pesanannya. Tidak perlu menyalin data ke spreadsheet lebih dulu.</p>
+                            <ul class="checks">
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>File Excel XLSX dan XLS, hingga 10 MB per file</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Status pesanan dipetakan ke standar yang sama</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Baris yang dilewati dicatat di riwayat unggahan</li>
+                            </ul>
                         </div>
-                        <div class="problem-icon-card">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
-                            </svg>
-                            <div>Format Berbeda</div>
+                        <div class="panel reveal" aria-hidden="true">
+                            <div class="dropzone">
+                                <svg class="i"><use href="#i-upload"/></svg>
+                                <b>Tarik file ke sini</b> atau pilih dari komputer
+                                <small>XLSX atau XLS, maks. 10 MB</small>
+                            </div>
+                            <div class="files">
+                                <div class="ui-card file">
+                                    <span class="file-ic"><svg class="i"><use href="#i-file"/></svg></span>
+                                    <div><div class="file-name">shopee_order_nov.xlsx</div><div class="file-meta">Shopee · 1.672 baris</div></div>
+                                    <span class="status status-done"><svg class="i i-sm"><use href="#i-check"/></svg>Selesai</span>
+                                </div>
+                                <div class="ui-card file">
+                                    <span class="file-ic"><svg class="i"><use href="#i-file"/></svg></span>
+                                    <div><div class="file-name">tokopedia_penjualan_nov.xlsx</div><div class="progress"><span></span></div></div>
+                                    <span class="status status-run"><svg class="i i-sm"><use href="#i-loader"/></svg>Diproses</span>
+                                </div>
+                                <div class="ui-card file">
+                                    <span class="file-ic"><svg class="i"><use href="#i-file"/></svg></span>
+                                    <div><div class="file-name">lazada_orders_nov.xls</div><div class="file-meta">Lazada · dalam antrean</div></div>
+                                    <span class="status status-wait"><svg class="i i-sm"><use href="#i-clock"/></svg>Menunggu</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="problem-icon-card">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                            </svg>
-                            <div>Sulit Dibandingkan</div>
+                    </div>
+
+                    <!-- 2. Bandingkan -->
+                    <div class="feature-row">
+                        <div class="feature-text reveal">
+                            <h3>Bandingkan kinerja antar marketplace dan periode</h3>
+                            <p>Pendapatan, jumlah order, item terjual, dan rata-rata nilai order tersaji dalam satu dashboard. Atur periode untuk melihat kanal mana yang paling menguntungkan.</p>
+                            <ul class="checks">
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Ringkasan per marketplace dalam satu tabel</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Filter rentang tanggal yang bebas</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Tren penjualan harian untuk melihat pola</li>
+                            </ul>
                         </div>
-                        <div class="problem-icon-card">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <div>Memakan Waktu</div>
+                        <div class="panel reveal" aria-hidden="true">
+                            <div class="ui-card compare">
+                                <div class="compare-head">
+                                    <h4>Pendapatan per marketplace</h4>
+                                    <div class="seg"><span class="on">Bulan ini</span><span>Bulan lalu</span></div>
+                                </div>
+                                <div class="bars">
+                                    <div>
+                                        <div class="bar-row-top"><span>Shopee</span><b>Rp 61,6 jt</b></div>
+                                        <div class="bar-track"><span class="fill-pink" style="width: 100%"></span></div>
+                                    </div>
+                                    <div>
+                                        <div class="bar-row-top"><span>Tokopedia</span><b>Rp 42,4 jt</b></div>
+                                        <div class="bar-track"><span class="fill-navy" style="width: 69%"></span></div>
+                                    </div>
+                                    <div>
+                                        <div class="bar-row-top"><span>Lazada</span><b>Rp 24,4 jt</b></div>
+                                        <div class="bar-track"><span class="fill-sky" style="width: 40%"></span></div>
+                                    </div>
+                                </div>
+                                <div class="compare-foot">
+                                    <div><span>Total order</span><b>3.482</b></div>
+                                    <div><span>Item terjual</span><b>5.917</b></div>
+                                    <div><span>Rata-rata order</span><b>Rp 36.875</b></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Laporan -->
+                    <div class="feature-row">
+                        <div class="feature-text reveal">
+                            <h3>Laporan dan infografis tanpa rekap manual</h3>
+                            <p>Unduh laporan penjualan periodik langsung dari dashboard, atau buka infografis produk terlaris sebagai bahan rapat dan evaluasi strategi.</p>
+                            <ul class="checks">
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Laporan mengikuti periode yang Anda pilih</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Produk terlaris dan detail penjualannya</li>
+                                <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Angka yang sama untuk seluruh tim</li>
+                            </ul>
+                        </div>
+                        <div class="panel reveal" aria-hidden="true">
+                            <div class="ui-card report">
+                                <div class="report-head">
+                                    <div>
+                                        <h4>Laporan Penjualan</h4>
+                                        <p>Periode 1 – 30 November 2026</p>
+                                    </div>
+                                    <svg class="i" style="color: var(--navy-700)"><use href="#i-file"/></svg>
+                                </div>
+                                <ul class="report-rows">
+                                    <li><span>Total pendapatan</span><b>Rp 128.402.500</b></li>
+                                    <li><span>Total order</span><b>3.482</b></li>
+                                    <li><span>Marketplace teratas</span><b>Shopee</b></li>
+                                    <li><span>Produk terlaris</span><b>Kemeja Linen Basic</b></li>
+                                </ul>
+                                <div class="report-foot">
+                                    <small>Dibuat otomatis dari 3 unggahan</small>
+                                    <span class="btn-mini"><svg class="i i-sm"><use href="#i-download"/></svg>Unduh Laporan</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="fade-in">
-                    <ul class="problem-list">
-                        <li>Tersebar di banyak file</li>
-                        <li>Format berbeda-beda</li>
-                        <li>Sulit dibandingkan</li>
-                        <li>Memakan waktu untuk dianalisis</li>
+
+                <div class="minor-features">
+                    <div class="reveal">
+                        <svg class="i" aria-hidden="true"><use href="#i-ledger"/></svg>
+                        <h3>Pencatatan yang konsisten</h3>
+                        <p>Setiap transaksi tersimpan dengan struktur yang sama, siap ditelusuri dan dianalisis kapan saja.</p>
+                    </div>
+                    <div class="reveal">
+                        <svg class="i" aria-hidden="true"><use href="#i-trend"/></svg>
+                        <h3>Tren dan produk terlaris</h3>
+                        <p>Temukan pola penjualan dan produk yang paling laku untuk menentukan langkah berikutnya.</p>
+                    </div>
+                    <div class="reveal">
+                        <svg class="i" aria-hidden="true"><use href="#i-users"/></svg>
+                        <h3>Akses sesuai peran</h3>
+                        <p>Administrator mengelola data dan unggahan, CEO memantau dashboard dan laporan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cara kerja -->
+        <section class="section" id="cara-kerja" aria-labelledby="cara-title">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="kicker">Cara kerja</span>
+                    <h2 class="h2" id="cara-title">Empat langkah, tanpa instalasi dan tanpa integrasi API.</h2>
+                </div>
+                <ol class="steps">
+                    <li class="step reveal">
+                        <span class="step-num">01</span>
+                        <h3>Unduh laporan</h3>
+                        <p>Ekspor laporan pesanan dari Seller Center Shopee, Tokopedia, atau Lazada.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-num">02</span>
+                        <h3>Unggah ke SIAPRIZ</h3>
+                        <p>Pilih file laporan dan unggah. Format setiap marketplace sudah dikenali sistem.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-num">03</span>
+                        <h3>Diproses otomatis</h3>
+                        <p>Data dibersihkan, diseragamkan, lalu dicatat ke pembukuan penjualan Anda.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-num">04</span>
+                        <h3>Baca hasilnya</h3>
+                        <p>Dashboard, infografis, dan laporan langsung terisi dengan data terbaru.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Untuk siapa -->
+        <section class="section section-surface" id="untuk-siapa" aria-labelledby="siapa-title">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="kicker">Untuk siapa</span>
+                    <h2 class="h2" id="siapa-title">Dibangun untuk bisnis yang berjualan di banyak kanal.</h2>
+                </div>
+                <ul class="audience reveal">
+                    <li>
+                        <h3>UMKM &amp; brand lokal</h3>
+                        <p>Bisnis kecil dan menengah yang berjualan online dan ingin memegang kendali atas data penjualannya sendiri.</p>
+                    </li>
+                    <li>
+                        <h3>Seller multi-marketplace</h3>
+                        <p>Penjual yang aktif di Shopee, Tokopedia, dan Lazada dan perlu melihat kinerja tokonya secara menyeluruh.</p>
+                    </li>
+                    <li>
+                        <h3>Inkubator &amp; pendamping UMKM</h3>
+                        <p>Lembaga yang mendampingi digitalisasi UMKM dan membutuhkan alat yang sederhana untuk dipakai binaannya.</p>
+                    </li>
+                    <li>
+                        <h3>Program digitalisasi bisnis</h3>
+                        <p>Program pemerintah maupun swasta yang mendorong transformasi digital UMKM Indonesia.</p>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section" id="faq" aria-labelledby="faq-title">
+            <div class="container faq">
+                <div class="reveal">
+                    <span class="kicker">FAQ</span>
+                    <h2 class="h2" id="faq-title">Pertanyaan yang sering diajukan</h2>
+                </div>
+                <div class="faq-list reveal">
+                    <details>
+                        <summary>Marketplace apa saja yang didukung?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                        <p class="answer">Saat ini SIAPRIZ membaca file laporan penjualan dari Shopee, Tokopedia, dan Lazada.</p>
+                    </details>
+                    <details>
+                        <summary>Format file apa yang bisa diunggah?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                        <p class="answer">File Excel berformat XLSX atau XLS dengan ukuran maksimal 10 MB per file, sesuai file ekspor dari masing-masing marketplace.</p>
+                    </details>
+                    <details>
+                        <summary>Apakah saya perlu menghubungkan akun atau API marketplace?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                        <p class="answer">Tidak. Anda cukup mengunduh laporan dari Seller Center lalu mengunggahnya ke SIAPRIZ. Tidak ada akses ke akun toko Anda.</p>
+                    </details>
+                    <details>
+                        <summary>Siapa saja yang bisa mengakses data usaha saya?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                        <p class="answer">Akses dibagi per peran. Administrator mengunggah dan mengelola data penjualan serta profil usaha, sedangkan CEO memantau dashboard, infografis, dan laporan.</p>
+                    </details>
+                    <details>
+                        <summary>Apakah laporan bisa diunduh?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+                        <p class="answer">Bisa. Laporan penjualan untuk periode yang Anda pilih dapat diunduh langsung dari halaman dashboard.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="container" aria-labelledby="cta-title">
+            <div class="cta reveal">
+                <h2 id="cta-title">Lihat seluruh penjualan Anda dalam satu tempat.</h2>
+                <p>Daftarkan usaha Anda, unggah laporan pertama, dan dashboard langsung terisi.</p>
+                <div class="hero-cta">
+                    <a href="{{ route('register') }}" class="btn btn-primary">
+                        Daftar Sekarang
+                        <svg class="i i-sm" aria-hidden="true"><use href="#i-arrow"/></svg>
+                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-ghost-dark">Masuk</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-top">
+                <div>
+                    <img src="{{ asset('images/logo-siapriz-white.png') }}" alt="SIAPRIZ" width="132" height="36">
+                    <p>Sistem informasi akuntansi penjualan untuk UKM yang berjualan di banyak marketplace.</p>
+                </div>
+                <div>
+                    <h2>Produk</h2>
+                    <ul>
+                        <li><a href="#fitur">Fitur</a></li>
+                        <li><a href="#cara-kerja">Cara Kerja</a></li>
+                        <li><a href="#faq">FAQ</a></li>
                     </ul>
-                    <div class="problem-conclusion">
-                        Akhirnya, keputusan bisnis dibuat berdasarkan feeling, bukan data.
-                    </div>
+                </div>
+                <div>
+                    <h2>Akun</h2>
+                    <ul>
+                        <li><a href="{{ route('login') }}">Masuk</a></li>
+                        <li><a href="{{ route('register') }}">Daftar</a></li>
+                    </ul>
                 </div>
             </div>
+            <div class="footer-bottom">© {{ date('Y') }} SIAPRIZ. Hak cipta dilindungi.</div>
         </div>
-    </section>
+    </footer>
 
-    <!-- Solution Section -->
-    <section class="section-gray">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag">Solusi Kami</span>
-                <h2 class="section-title">SIAPRIZ Mengubah File Penjualan Jadi Insight Bisnis</h2>
-            </div>
-            <div class="solution-content">
-                <div class="solution-text fade-in">
-                    <h3>Sistem Informasi Akuntansi Penjualan</h3>
-                    <p>SIAPRIZ adalah aplikasi Sistem Informasi Akuntansi Penjualan yang membantu bisnis mengolah data penjualan dari berbagai marketplace menjadi laporan dan dashboard kinerja yang mudah dipahami.</p>
-                    <div class="solution-highlight">
-                        <p>💡 Tanpa integrasi rumit. Cukup upload data transaksi, dan SIAPRIZ mengerjakan sisanya.</p>
-                    </div>
-                    <br><br>
-                    <h3>Kenapa SIAPRIZ?</h3>
-                    <p>Lebih Praktis. Lebih Cepat. Lebih Siap Digunakan. SIAPRIZ dirancang agar siapa pun bisa memahami kinerja penjualannya sendiri.</p>
-                </div>
-                <div class="fade-in">
-                    <div class="benefits-grid">
-                        <div class="benefit-card">
-                            <div class="benefit-icon">
-                                <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                </svg>
-                            </div>
-                            <h4>Praktis</h4>
-                            <p>Tidak perlu koneksi API marketplace yang rumit</p>
-                        </div>
-                        <div class="benefit-card">
-                            <div class="benefit-icon">
-                                <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                                </svg>
-                            </div>
-                            <h4>Aman</h4>
-                            <p>Data tetap di tangan Anda, privasi terjaga</p>
-                        </div>
-                        <div class="benefit-card">
-                            <div class="benefit-icon">
-                                <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                </svg>
-                            </div>
-                            <h4>Mudah</h4>
-                            <p>Tanpa latar belakang teknis, siapa pun bisa pakai</p>
-                        </div>
-                        <div class="benefit-card">
-                            <div class="benefit-icon">
-                                <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                </svg>
-                            </div>
-                            <h4>Cocok UMKM</h4>
-                            <p>Dirancang untuk bisnis digital dan tim kecil</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="section-light">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag">Fitur Unggulan</span>
-                <h2 class="section-title">Semua yang Anda Butuhkan untuk Mengukur Penjualan</h2>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card fade-in">
-                    <div class="feature-number">1</div>
-                    <h4>Upload Multi-Marketplace</h4>
-                    <p>Unggah file transaksi dari berbagai marketplace dengan format yang disesuaikan</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-number">2</div>
-                    <h4>Dashboard Kinerja</h4>
-                    <p>Pantau omzet, jumlah transaksi, produk terlaris, dan tren penjualan dalam satu tampilan</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-number">3</div>
-                    <h4>Laporan Otomatis</h4>
-                    <p>Dapatkan laporan penjualan periodik tanpa rekap manual</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-number">4</div>
-                    <h4>Analisis Kinerja</h4>
-                    <p>Bandingkan performa penjualan antar marketplace dan antar periode</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-number">5</div>
-                    <h4>Pencatatan Akuntansi</h4>
-                    <p>Data lebih rapi, konsisten, dan siap dianalisis kapan saja</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-number">6</div>
-                    <h4>Insight Tren</h4>
-                    <p>Temukan pola penjualan dan peluang pertumbuhan bisnis Anda</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- How It Works -->
-    <section class="section-gray">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag">Cara Kerja</span>
-                <h2 class="section-title">Sesederhana 4 Langkah</h2>
-                <p class="section-subtitle">Tanpa instalasi rumit. Tanpa proses teknis yang memusingkan.</p>
-            </div>
-            <div class="steps-container">
-                <div class="step-card fade-in">
-                    <div class="step-number">1</div>
-                    <h4>Download Data</h4>
-                    <p>Download data penjualan dari marketplace favorit Anda</p>
-                </div>
-                <div class="step-card fade-in">
-                    <div class="step-number">2</div>
-                    <h4>Upload File</h4>
-                    <p>Upload file ke SIAPRIZ dengan sekali klik</p>
-                </div>
-                <div class="step-card fade-in">
-                    <div class="step-number">3</div>
-                    <h4>Proses Otomatis</h4>
-                    <p>Data diproses otomatis oleh sistem kami</p>
-                </div>
-                <div class="step-card fade-in">
-                    <div class="step-number">4</div>
-                    <h4>Lihat Dashboard</h4>
-                    <p>Lihat dashboard & laporan kinerja penjualan real-time</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Benefits Section -->
-    <section class="section-dark">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag" style="background: rgba(255, 255, 255, 0.2); color: white;">Manfaat Nyata</span>
-                <h2 class="section-title">Bukan Sekadar Data, Tapi Keputusan Lebih Tepat</h2>
-            </div>
-            <div class="benefits-grid">
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <h4>Hemat Waktu</h4>
-                    <p>Otomatisasi pengolahan data menghemat waktu hingga 80% dibanding rekap manual</p>
-                </div>
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <h4>Minim Kesalahan</h4>
-                    <p>Sistem terstandar mengurangi human error dalam pencatatan dan perhitungan</p>
-                </div>
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                        </svg>
-                    </div>
-                    <h4>Transparansi Performa</h4>
-                    <p>Lihat dengan jelas marketplace dan produk mana yang paling menguntungkan</p>
-                </div>
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                        </svg>
-                    </div>
-                    <h4>Evaluasi Strategi</h4>
-                    <p>Data akurat menjadi dasar untuk evaluasi dan perbaikan strategi bisnis</p>
-                </div>
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
-                        </svg>
-                    </div>
-                    <h4>Siap Scale-Up</h4>
-                    <p>Infrastruktur data yang kuat memudahkan ekspansi dan digitalisasi bisnis</p>
-                </div>
-                <div class="benefit-card fade-in">
-                    <div class="benefit-icon">
-                        <svg fill="none" stroke="white" viewBox="0 0 24 24" style="width: 30px; height: 30px;">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                    </div>
-                    <h4>Pengambilan Keputusan Lebih Cepat</h4>
-                    <p>Insight real-time membantu merespons tren penjualan tanpa menunggu laporan manual</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Target Audience -->
-    <section class="section-light">
-        <div class="container">
-            <div class="section-header fade-in">
-                <span class="section-tag">Cocok untuk Siapa?</span>
-                <h2 class="section-title">Dibangun untuk Bisnis yang Ingin Tumbuh</h2>
-            </div>
-            <div class="audience-grid">
-                <div class="audience-card fade-in">
-                    <h4>UMKM & Brand Lokal</h4>
-                    <p>Sempurna untuk bisnis kecil dan menengah yang berjualan di berbagai platform online dan membutuhkan kontrol penuh atas data penjualan mereka.</p>
-                </div>
-                <div class="audience-card fade-in">
-                    <h4>Seller Multi-Marketplace</h4>
-                    <p>Ideal untuk seller yang aktif di Tokopedia, Shopee, Lazada, Bukalapak, dan marketplace lainnya yang ingin melihat performa secara menyeluruh.</p>
-                </div>
-                <div class="audience-card fade-in">
-                    <h4>Inkubator & Pendamping UMKM</h4>
-                    <p>Cocok untuk lembaga yang mendampingi UMKM dalam digitalisasi bisnis dan membutuhkan tools sederhana namun powerful.</p>
-                </div>
-                <div class="audience-card fade-in">
-                    <h4>Program Digitalisasi Bisnis</h4>
-                    <p>Mendukung program-program pemerintah atau swasta yang fokus pada transformasi digital UMKM Indonesia.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="cta-section">
-        <div class="cta-content">
-            <h2>Siap Mengubah Data Jadi Keputusan Bisnis?</h2>
-            <p>Bergabunglah dengan ribuan bisnis yang sudah mengoptimalkan penjualan mereka dengan SIAPRIZ</p>
-            <div class="footer-cta">
-                <a href="/login" class="btn btn-hero btn-white">Mulai Gratis Sekarang</a>
-                <a href="/register" class="btn btn-hero btn-primary">Daftar Sekarang</a>
-            </div>
-        </div>
-    </section>
-
-<!-- Footer -->
-<footer>
-    <div class="container">
-        <div class="footer-copyright">
-            © 2026 SIAPRIZ. All rights reserved.
-        </div>
-    </div>
-</footer>
-
-    <!-- Scroll Animation Script -->
     <script>
-        // Intersection Observer for fade-in animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
+        (function () {
+            var header = document.getElementById('siteHeader');
+            var toggle = document.getElementById('navToggle');
+            var menu = document.getElementById('mobileMenu');
+            var menuOpen = false;
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
+            function syncHeader() {
+                header.classList.toggle('is-solid', menuOpen || window.scrollY > 24);
+            }
+
+            function setMenu(open) {
+                menuOpen = open;
+                menu.classList.toggle('is-open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+                syncHeader();
+            }
+
+            toggle.addEventListener('click', function () { setMenu(!menuOpen); });
+            menu.querySelectorAll('a').forEach(function (a) {
+                a.addEventListener('click', function () { setMenu(false); });
             });
-        }, observerOptions);
-
-        document.querySelectorAll('.fade-in').forEach(el => {
-            observer.observe(el);
-        });
-
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && menuOpen) { setMenu(false); toggle.focus(); }
             });
-        });
+            window.addEventListener('resize', function () { if (window.innerWidth > 640 && menuOpen) setMenu(false); });
+            window.addEventListener('scroll', syncHeader, { passive: true });
+            syncHeader();
+
+            var items = document.querySelectorAll('.reveal');
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce || !('IntersectionObserver' in window)) {
+                items.forEach(function (el) { el.classList.add('is-visible'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+            items.forEach(function (el) { io.observe(el); });
+        })();
     </script>
 </body>
 </html>
-
-<script>
-    const nav = document.querySelector('nav');
-
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 80) {
-            nav.classList.add('scrolled');
-        } else {
-            nav.classList.remove('scrolled');
-        }
-    });
-</script>

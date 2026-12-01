@@ -45,18 +45,17 @@ class XlsxStreamReader
             return;
         }
 
-        // Ekstrak sheet langsung ke temp file tanpa load ke RAM
-        // ZipArchive::extractTo() stream langsung ke disk — tidak ada string besar di RAM
-        $tmpDir = sys_get_temp_dir() . '/xlsx_' . uniqid();
-        mkdir($tmpDir, 0700, true);
-
-        if (!$this->zip->extractTo($tmpDir, $sheetPath)) {
+        // Tulis sheet XML ke temp file
+        // Tidak pakai extractTo() — tidak reliable di Windows untuk path dengan subfolder
+        $sheetContent = $this->zip->getFromName($sheetPath);
+        if ($sheetContent === false) {
             $this->cleanup();
-            @rmdir($tmpDir);
             return;
         }
 
-        $this->sheetTmpFile = $tmpDir . '/' . $sheetPath;
+        $this->sheetTmpFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'xlsx_sheet_' . uniqid() . '.xml';
+        file_put_contents($this->sheetTmpFile, $sheetContent);
+        unset($sheetContent); // bebaskan RAM segera
 
         // Tidak perlu zip lagi setelah ini
         $this->zip->close();
@@ -98,6 +97,18 @@ class XlsxStreamReader
                             ->fetchColumn();
                         $cellValue = $s !== false ? $s : '';
                     }
+
+                    if ($currentCol !== null) {
+                        while (count($currentRow) <= $currentCol) {
+                            $currentRow[] = null;
+                        }
+                        $currentRow[$currentCol] = $cellValue;
+                    }
+                }
+
+                // Handle inlineStr <is><t> — dipakai di beberapa file Lazada
+                if ($inRow && $currentType === 'inlineStr' && $xml->localName === 't') {
+                    $cellValue = $xml->readString();
 
                     if ($currentCol !== null) {
                         while (count($currentRow) <= $currentCol) {
@@ -207,8 +218,6 @@ class XlsxStreamReader
         $relsXml = $this->zip->getFromName('xl/_rels/workbook.xml.rels')
                 ?: $this->zip->getFromName('xl/workbook.xml.rels');
 
-        $sheetPath = 'xl/worksheets/sheet1.xml';
-
         if ($relsXml !== false) {
             $rels = new \XMLReader();
             $rels->XML($relsXml);
@@ -216,16 +225,30 @@ class XlsxStreamReader
                 if ($rels->nodeType === \XMLReader::ELEMENT && $rels->localName === 'Relationship') {
                     $type   = $rels->getAttribute('Type') ?? '';
                     $target = $rels->getAttribute('Target') ?? '';
-                    if (str_contains($type, 'worksheet') && str_contains($target, 'sheet1')) {
-                        $sheetPath = 'xl/' . ltrim($target, '/');
-                        break;
+                    // Ambil worksheet PERTAMA yang ditemukan (apapun namanya)
+                    if (str_contains($type, 'worksheet') && !empty($target)) {
+                        // Target bisa: "worksheets/sheet2.xml" atau "/xl/worksheets/sheet2.xml"
+                        $target    = ltrim($target, '/');
+                        $sheetPath = str_starts_with($target, 'xl/')
+                            ? $target
+                            : 'xl/' . $target;
+                        $rels->close();
+                        return $this->zip->locateName($sheetPath) !== false ? $sheetPath : null;
                     }
                 }
             }
             $rels->close();
         }
 
-        return $this->zip->locateName($sheetPath) !== false ? $sheetPath : null;
+        // Fallback: cari worksheet apapun di folder worksheets
+        for ($i = 0; $i < $this->zip->numFiles; $i++) {
+            $name = $this->zip->getNameIndex($i);
+            if (str_starts_with($name, 'xl/worksheets/sheet') && str_ends_with($name, '.xml')) {
+                return $name;
+            }
+        }
+
+        return null;
     }
 
     private function cleanup(): void
@@ -237,13 +260,8 @@ class XlsxStreamReader
 
         $this->ssDb = null;
 
-        // Hapus sheet temp file dan direktorinya
         if ($this->sheetTmpFile && file_exists($this->sheetTmpFile)) {
             @unlink($this->sheetTmpFile);
-            // Hapus direktori temp yang dibuat untuk ekstraksi
-            $tmpDir = dirname($this->sheetTmpFile);
-            // Hapus rekursif (struktur xl/worksheets/)
-            $this->removeDir($tmpDir);
         }
 
         if ($this->ssTempFile && file_exists($this->ssTempFile)) {

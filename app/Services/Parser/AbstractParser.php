@@ -66,7 +66,8 @@ abstract class AbstractParser implements ChunkableParser
         $ext    = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         $reader = match($ext) {
             'csv'         => new \App\Services\Parser\Support\CsvStreamReader($filePath),
-            'xlsx', 'xls' => new \App\Services\Parser\Support\XlsxStreamReader($filePath),
+            'xlsx' => new \App\Services\Parser\Support\XlsxStreamReader($filePath),
+                'xls'  => new \App\Services\Parser\Support\XlsStreamReader($filePath),
             default       => throw new \RuntimeException("Format file tidak didukung: {$ext}"),
         };
 
@@ -309,7 +310,8 @@ abstract class AbstractParser implements ChunkableParser
 
             $reader = match($ext) {
                 'csv'         => new \App\Services\Parser\Support\CsvStreamReader($filePath),
-                'xlsx', 'xls' => new \App\Services\Parser\Support\XlsxStreamReader($filePath),
+                'xlsx' => new \App\Services\Parser\Support\XlsxStreamReader($filePath),
+                'xls'  => new \App\Services\Parser\Support\XlsStreamReader($filePath),
                 default       => throw new \RuntimeException("Format tidak didukung: {$ext}"),
             };
 

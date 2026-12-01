@@ -3,12 +3,6 @@
 
 namespace App\Services\Parser\Support;
 
-/**
- * CsvStreamReader
- *
- * Baca CSV baris per baris menggunakan fgets() — paling hemat memory.
- * Memory usage: O(1) — hanya 1 baris di memory setiap saat.
- */
 class CsvStreamReader
 {
     private string $filePath;
@@ -24,19 +18,41 @@ class CsvStreamReader
         $this->handle = fopen($this->filePath, 'r');
 
         if (!$this->handle) {
-            throw new \RuntimeException("Tidak bisa membuka file CSV: {$this->filePath}");
+            throw new \RuntimeException("Tidak bisa membuka file: {$this->filePath}");
         }
 
-        // Deteksi delimiter otomatis dari baris pertama
+        // Hapus UTF-8 BOM
+        $bom = fread($this->handle, 3);
+        if ($bom !== "\xEF\xBB\xBF") {
+            rewind($this->handle);
+        }
+
         $firstLine = fgets($this->handle);
-        rewind($this->handle);
+        if ($bom === "\xEF\xBB\xBF") {
+            fseek($this->handle, 3);
+        } else {
+            rewind($this->handle);
+        }
 
         $delimiter = $this->detectDelimiter($firstLine);
 
-        while (($row = fgetcsv($this->handle, 0, $delimiter)) !== false) {
-            if (!empty(array_filter($row, fn($v) => $v !== null && $v !== ''))) {
-                yield array_values($row);
+        while (!feof($this->handle)) {
+            $rawLine = fgets($this->handle);
+            if ($rawLine === false) break;
+
+            $cleanLine = $this->fixLine($rawLine);
+
+            $row = str_getcsv($cleanLine, $delimiter, '"');
+
+            $cleaned = array_map(function ($v) {
+                return $v !== null ? trim(str_replace("\r", '', $v)) : null;
+            }, $row);
+
+            if (empty(array_filter($cleaned, fn($v) => $v !== null && $v !== ''))) {
+                continue;
             }
+
+            yield array_values($cleaned);
         }
 
         fclose($this->handle);
@@ -51,16 +67,51 @@ class CsvStreamReader
         }
     }
 
-    private function detectDelimiter(string $line): string
+    private function fixLine(string $line): string
     {
-        $delimiters = [',', ';', "\t", '|'];
-        $counts     = [];
+        // 1. Strip tab — artefak export Tokopedia/TikTok
+        $line = str_replace("\t", '', $line);
 
-        foreach ($delimiters as $d) {
-            $counts[$d] = substr_count($line, $d);
+        // 2. Strip carriage return
+        $line = str_replace("\r", '', $line);
+
+        // 3. Normalize """" → "" (TikTok format untuk empty string)
+        $line = str_replace('""""', '""', $line);
+
+        // 4. Fix leading quote pada Order ID TikTok
+        //    Pattern: "581430304468928356\t,Dibatalkan,...
+        //    Order ID diawali quote tapi tidak ditutup sebelum koma pertama
+        //    Fix: ganti "ANGKA, → ANGKA, (hapus quote, biarkan nilai lain tetap quoted)
+        if (isset($line[0]) && $line[0] === '"' && isset($line[1]) && ctype_digit($line[1])) {
+            // Cari koma pertama setelah order ID
+            $firstComma = strpos($line, ',');
+            if ($firstComma !== false) {
+                $orderId = substr($line, 1, $firstComma - 1); // tanpa leading quote
+                $rest    = substr($line, $firstComma);         // mulai dari koma
+                $line    = $orderId . $rest;
+            }
         }
 
-        arsort($counts);
-        return array_key_first($counts) ?: ',';
+        return $line;
+    }
+
+    private function detectDelimiter(string $line): string
+    {
+        $line      = ltrim($line, "\xEF\xBB\xBF");
+        $lineClean = $this->fixLine($line);
+
+        $candidates = [',', ';', "\t", '|'];
+        $best       = ',';
+        $maxCols    = 0;
+
+        foreach ($candidates as $d) {
+            $cols = str_getcsv($lineClean, $d, '"');
+            if (count($cols) > $maxCols) {
+                $maxCols = count($cols);
+                $best    = $d;
+            }
+        }
+
+        return $best;
     }
 }

@@ -89,6 +89,7 @@ class ProcessUploadJob implements ShouldQueue
 
                 $totalSuccess += $result['success'];
                 $totalFailed  += $result['failed'];
+                
                 $allErrors     = array_merge($allErrors, $result['errors']);
                 $allSkipped    = array_merge($allSkipped, $skipped);
             });
@@ -98,6 +99,7 @@ class ProcessUploadJob implements ShouldQueue
                 'total_baris'   => $summary['total_rows'],
                 'baris_sukses'  => $totalSuccess,
                 'baris_gagal'   => $totalFailed,
+                'baris_dilewati' => $summary['total_skipped'],
                 'status_upload' => 'selesai',
                 'pesan_error'   => !empty($allErrors)
                     ? implode("\n", array_slice($allErrors, 0, 10))
